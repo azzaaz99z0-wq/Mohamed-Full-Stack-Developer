@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mohamed - Full Stack Developer</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:#050A14;overflow-x:hidden;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-18px)}}
+@keyframes pulseRing{0%{transform:scale(1);opacity:.6}100%{transform:scale(1.6);opacity:0}}
+@keyframes spinSlow{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:translateY(0)}}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:#050A14}::-webkit-scrollbar-thumb{background:rgba(0,212,255,0.2);border-radius:10px}
+@media(max-width:900px){.hero-vis{display:none!important;}.about-grid{grid-template-columns:1fr!important;}.skills-grid{grid-template-columns:1fr!important;gap:30px!important;}}
+@media(max-width:700px){.nav-links{display:none!important;}.mob-btn{display:flex!important;}.sec{padding:65px 5%!important;}.hero-sec{padding:85px 5% 40px!important;}.proj-grid{grid-template-columns:1fr!important;}.serv-grid{grid-template-columns:1fr!important;}.contact-grid{grid-template-columns:1fr!important;}.cta-box{padding:32px 18px!important;}}
+@media(max-width:480px){.hero-btns{flex-direction:column!important;}.hero-btns button{width:100%!important;}.stats-row{gap:20px!important;}}
+</style>
+</head>
+<body><div id="root"></div>
+<script type="text/babel">
+const {useState,useEffect,useRef}=React;
+const SK='portfolio_data';
+const C={bg:"#050A14",card:"rgba(10,18,36,0.92)",border:"rgba(0,212,255,0.13)",accent:"#00D4FF",accent2:"#7B61FF",green:"#00FF88",red:"#FF4466",orange:"#FF9500",text:"#E8F0FF",muted:"#6B80A8"};
+const DEF={
+  profile:{name:"Mohamed",title:"Full Stack Developer",bio:"I craft high-performance web & mobile applications with clean code, stunning interfaces, and seamless user experiences that bring ideas to life.",phone:"201148042591",email:"Mohamed66@gmail.com",location:"Egypt",yearsExp:"3+",projectsDone:"50+",clients:"30+",available:true},
+  projects:[
+    {id:1,title:"E-Commerce Platform",category:"Web",status:"Live",tags:"React,Node.js,MongoDB",desc:"Full-stack shopping platform with payment gateway integration.",icon:"🛒",views:320},
+    {id:2,title:"Health Tracker App",category:"Mobile",status:"Live",tags:"Flutter,Firebase,Dart",desc:"Cross-platform mobile app for fitness tracking and health analytics.",icon:"🏥",views:210},
+    {id:3,title:"Real-Time Chat App",category:"Web",status:"Development",tags:"React Native,Socket.io",desc:"Scalable messaging platform with end-to-end encryption.",icon:"💬",views:180},
+    {id:4,title:"Analytics Dashboard",category:"Web",status:"Live",tags:"Vue.js,D3.js,Python",desc:"Business intelligence dashboard with dynamic charts.",icon:"📊",views:145},
+    {id:5,title:"Real Estate App",category:"Mobile",status:"Live",tags:"Flutter,Google Maps",desc:"Property listing app with AR view and smart search.",icon:"🏘️",views:198},
+    {id:6,title:"E-Learning Platform",category:"Web",status:"Development",tags:"Next.js,AWS,TypeScript",desc:"Interactive LMS with video streaming and progress tracking.",icon:"🎓",views:160},
+  ],
+  skills:[
+    {id:1,name:"React.js / Next.js",level:92,category:"Web"},
+    {id:2,name:"Flutter / Dart",level:88,category:"Mobile"},
+    {id:3,name:"Node.js / Express",level:85,category:"Backend"},
+    {id:4,name:"React Native",level:87,category:"Mobile"},
+    {id:5,name:"TypeScript",level:83,category:"Web"},
+    {id:6,name:"MongoDB / PostgreSQL",level:80,category:"Backend"},
+    {id:7,name:"Firebase / Supabase",level:86,category:"Backend"},
+    {id:8,name:"UI/UX Design",level:78,category:"Design"},
+  ],
+  services:[
+    {id:1,icon:"🌐",title:"Web Development",desc:"Building modern, high-performance web applications using React, Next.js, and Node.js with clean, maintainable code."},
+    {id:2,icon:"📱",title:"Mobile App Development",desc:"Creating cross-platform iOS & Android apps using Flutter and React Native with native-like performance."},
+    {id:3,icon:"🔧",title:"Backend Development",desc:"Designing scalable REST APIs, databases, and server-side architectures to power your applications."},
+    {id:4,icon:"🎨",title:"UI/UX Design",desc:"Designing intuitive, visually stunning interfaces focused on usability and modern aesthetics."},
+  ],
+};
+function loadData(){try{const s=localStorage.getItem(SK);if(!s)return DEF;const p=JSON.parse(s);return{profile:p.profile||DEF.profile,projects:p.projects||DEF.projects,skills:p.skills||DEF.skills,services:p.services||DEF.services};}catch{return DEF;}}
+function useInView(ref,thr=0.12){const[v,setV]=useState(false);useEffect(()=>{const o=new IntersectionObserver(([e])=>{if(e.isIntersecting)setV(true)},{threshold:thr});if(ref.current)o.observe(ref.current);return()=>o.disconnect();},[]);return v;}
+function TypeWriter({texts}){const[display,setD]=useState("");const[idx,setIdx]=useState(0);const[char,setC]=useState(0);const[del,setDel]=useState(false);useEffect(()=>{const cur=texts[idx];const t=setTimeout(()=>{if(!del){if(char<cur.length){setD(cur.slice(0,char+1));setC(c=>c+1);}else setTimeout(()=>setDel(true),1500);}else{if(char>0){setD(cur.slice(0,char-1));setC(c=>c-1);}else{setDel(false);setIdx(i=>(i+1)%texts.length);}}},del?50:100);return()=>clearTimeout(t);},[char,del,idx,texts]);return React.createElement(React.Fragment,null,display,React.createElement('span',{style:{borderRight:"2px solid #00D4FF",animation:"blink .8s infinite"}}," "));}
+function SkillBar({skill,level,delay=0}){const ref=useRef();const iv=useInView(ref);return(<div ref={ref} style={{marginBottom:18}}><div style={{display:"flex",justifyContent:"space-between",marginBottom:7}}><span style={{fontFamily:"DM Sans",color:C.text,fontSize:14,fontWeight:500}}>{skill}</span><span style={{color:C.accent,fontSize:13,fontFamily:"JetBrains Mono"}}>{level}%</span></div><div style={{background:"rgba(0,212,255,0.08)",borderRadius:100,height:7,overflow:"hidden"}}><div style={{height:"100%",borderRadius:100,background:`linear-gradient(90deg,${C.accent},${C.accent2})`,width:iv?`${level}%`:"0%",transition:`width 1.2s cubic-bezier(.4,0,.2,1) ${delay}ms`,boxShadow:`0 0 12px ${C.accent}88`}}/></div></div>);}
+function SHdr({label,title}){return(<div style={{textAlign:"center",marginBottom:50}}><div style={{display:"inline-block",fontFamily:"DM Sans",fontSize:11,fontWeight:600,color:C.accent,letterSpacing:3,textTransform:"uppercase",background:"rgba(0,212,255,0.07)",border:"1px solid rgba(0,212,255,0.2)",borderRadius:100,padding:"5px 18px",marginBottom:14}}>{label}</div><h2 style={{fontFamily:"Syne",fontSize:"clamp(24px,4vw,46px)",fontWeight:800,color:C.text,lineHeight:1.2}}>{title}</h2></div>);}
+function SrvCard({s}){const[hov,setH]=useState(false);return(<div onMouseEnter={()=>setH(true)} onMouseLeave={()=>setH(false)} style={{background:hov?"rgba(123,97,255,0.08)":"rgba(10,18,35,0.9)",border:`1px solid ${hov?C.accent2:"rgba(123,97,255,0.2)"}`,borderRadius:24,padding:"30px 22px",textAlign:"center",transition:"all .35s",transform:hov?"translateY(-6px)":"none",backdropFilter:"blur(20px)"}}><div style={{fontSize:40,marginBottom:14,filter:hov?`drop-shadow(0 0 12px ${C.accent})`:"none",transition:"filter .3s"}}>{s.icon}</div><div style={{fontFamily:"Syne",fontSize:17,fontWeight:700,color:C.text,marginBottom:10}}>{s.title}</div><div style={{fontFamily:"DM Sans",fontSize:14,color:C.muted,lineHeight:1.8}}>{s.desc}</div></div>);}
+function ProjCard({p}){const[hov,setH]=useState(false);const sc={Live:C.green,Development:C.orange,Paused:C.red};return(<div onMouseEnter={()=>setH(true)} onMouseLeave={()=>setH(false)} style={{background:hov?"rgba(0,212,255,0.06)":C.card,border:`1px solid ${hov?C.accent:C.border}`,borderRadius:20,padding:"24px",transition:"all .4s",transform:hov?"translateY(-8px)":"none",boxShadow:hov?"0 20px 50px rgba(0,212,255,0.12)":"0 4px 20px rgba(0,0,0,0.3)",backdropFilter:"blur(16px)"}}><div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:12}}><div style={{fontSize:34}}>{p.icon}</div><span style={{background:(sc[p.status]||C.accent)+"20",color:sc[p.status]||C.accent,border:`1px solid ${(sc[p.status]||C.accent)}44`,borderRadius:100,padding:"2px 10px",fontSize:11,fontFamily:"DM Sans",fontWeight:600}}>{p.status}</span></div><div style={{fontFamily:"Syne",fontSize:16,fontWeight:700,color:C.text,marginBottom:8}}>{p.title}</div><div style={{fontFamily:"DM Sans",fontSize:13,color:C.muted,lineHeight:1.7,marginBottom:14}}>{p.desc}</div><div style={{display:"flex",flexWrap:"wrap",gap:6}}>{p.tags.split(",").map(t=>(<span key={t} style={{background:"rgba(0,212,255,0.08)",color:C.accent,border:"1px solid rgba(0,212,255,0.22)",borderRadius:100,padding:"2px 10px",fontSize:11,fontFamily:"DM Sans"}}>{t.trim()}</span>))}</div></div>);}
+function CtcCard({icon,label,value,href,btnText,color}){const[hov,setH]=useState(false);return(<div onMouseEnter={()=>setH(true)} onMouseLeave={()=>setH(false)} style={{background:hov?"rgba(0,212,255,0.05)":C.card,border:`1px solid ${hov?color:C.border}`,borderRadius:20,padding:"28px 22px",backdropFilter:"blur(16px)",transition:"all .3s",transform:hov?"translateY(-4px)":"none"}}><div style={{fontSize:34,marginBottom:12}}>{icon}</div><div style={{fontFamily:"DM Sans",fontSize:11,color:C.muted,marginBottom:6,letterSpacing:1,textTransform:"uppercase"}}>{label}</div><div style={{fontFamily:"Syne",fontSize:14,fontWeight:700,color:C.text,marginBottom:18,wordBreak:"break-all"}}>{value}</div><a href={href} target={href.startsWith("mailto")?"_self":"_blank"} rel="noreferrer" style={{textDecoration:"none"}}><button style={{background:`${color}18`,border:`1px solid ${color}55`,color,borderRadius:100,padding:"9px 22px",fontFamily:"Syne",fontWeight:700,fontSize:13,cursor:"pointer"}}>{btnText}</button></a></div>);}
+function MobMenu({open,onClose,scroll}){if(!open)return null;const NAV=["Home","About","Services","Skills","Projects","Contact"];return(<div style={{position:"fixed",inset:0,background:"rgba(5,10,20,0.97)",zIndex:2000,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",gap:8}}><button onClick={onClose} style={{position:"absolute",top:22,right:22,background:"transparent",border:"none",color:C.muted,fontSize:28,cursor:"pointer"}}>✕</button>{NAV.map(n=>(<button key={n} onClick={()=>{scroll(n);onClose();}} style={{background:"transparent",border:"none",color:C.text,fontFamily:"Syne",fontSize:22,fontWeight:700,cursor:"pointer",padding:"10px 0"}}>{n}</button>))}</div>);}
+
+function Portfolio({profile,projects,skills,services}){
+  const[an,setAn]=useState("Home");const[sc,setSc]=useState(false);const[mo,setMo]=useState(false);
+  useEffect(()=>{const h=()=>setSc(window.scrollY>40);window.addEventListener("scroll",h);return()=>window.removeEventListener("scroll",h);},[]);
+  const scroll=(id)=>{document.getElementById(id)?.scrollIntoView({behavior:"smooth"});setAn(id);};
+  const NAV=["Home","About","Services","Skills","Projects","Contact"];
+  return(
+    <div style={{fontFamily:"DM Sans,sans-serif",background:C.bg,color:C.text,minHeight:"100vh",overflowX:"hidden"}}>
+      <div style={{position:"fixed",inset:0,pointerEvents:"none",zIndex:0,overflow:"hidden"}}>
+        <div style={{position:"absolute",top:"-10%",left:"-10%",width:600,height:600,background:"radial-gradient(circle,rgba(0,212,255,0.07) 0%,transparent 70%)",borderRadius:"50%"}}/>
+        <div style={{position:"absolute",bottom:"10%",right:"-10%",width:500,height:500,background:"radial-gradient(circle,rgba(123,97,255,0.07) 0%,transparent 70%)",borderRadius:"50%"}}/>
+        <div style={{position:"absolute",inset:0,backgroundImage:"linear-gradient(rgba(0,212,255,0.025) 1px,transparent 1px),linear-gradient(90deg,rgba(0,212,255,0.025) 1px,transparent 1px)",backgroundSize:"60px 60px"}}/>
+      </div>
+      <MobMenu open={mo} onClose={()=>setMo(false)} scroll={scroll}/>
+      {/* NAV */}
+      <nav style={{position:"fixed",top:0,left:0,right:0,zIndex:1000,padding:"0 5%",background:sc?"rgba(5,10,20,0.95)":"transparent",backdropFilter:sc?"blur(20px)":"none",borderBottom:sc?`1px solid ${C.border}`:"none",transition:"all .4s",display:"flex",alignItems:"center",justifyContent:"space-between",height:70}}>
+        <div style={{fontFamily:"Syne",fontWeight:800,fontSize:20}}><span style={{color:C.accent}}>{(profile.name||"Mo").slice(0,2)}</span><span style={{color:C.text}}>{(profile.name||"Mohamed").slice(2)}</span><span style={{color:C.accent2,fontSize:11,marginLeft:8,background:"rgba(123,97,255,0.15)",padding:"2px 8px",borderRadius:100,border:`1px solid ${C.accent2}55`}}>DEV</span></div>
+        <div className="nav-links" style={{display:"flex",gap:4}}>{NAV.map(n=>(<button key={n} onClick={()=>scroll(n)} style={{background:an===n?"rgba(0,212,255,0.1)":"transparent",border:an===n?"1px solid rgba(0,212,255,0.3)":"1px solid transparent",color:an===n?C.accent:C.muted,borderRadius:100,padding:"6px 14px",cursor:"pointer",fontFamily:"DM Sans",fontSize:13,fontWeight:500,transition:"all .2s"}}>{n}</button>))}</div>
+        <button className="mob-btn" onClick={()=>setMo(true)} style={{display:"none",background:"transparent",border:`1px solid ${C.border}`,color:C.text,borderRadius:10,padding:"8px 13px",cursor:"pointer",fontSize:18,alignItems:"center"}}>☰</button>
+      </nav>
+
+      {/* HERO */}
+      <section id="Home" className="hero-sec" style={{minHeight:"100vh",display:"flex",alignItems:"center",padding:"80px 8% 40px",position:"relative",zIndex:1}}>
+        <div style={{maxWidth:680,animation:"fadeUp .9s ease forwards",width:"100%"}}>
+          <div style={{display:"inline-flex",alignItems:"center",gap:10,background:"rgba(0,212,255,0.07)",border:"1px solid rgba(0,212,255,0.2)",borderRadius:100,padding:"6px 18px",marginBottom:24}}>
+            <div style={{width:8,height:8,background:profile.available?"#00FF88":"#FF4466",borderRadius:"50%",boxShadow:`0 0 8px ${profile.available?"#00FF88":"#FF4466"}`,animation:"pulseRing 1.5s infinite"}}/>
+            <span style={{fontFamily:"DM Sans",fontSize:13,color:C.muted}}>{profile.available?"Available for work":"Not available"}</span>
+          </div>
+          <h1 style={{fontFamily:"Syne",fontSize:"clamp(30px,6vw,68px)",fontWeight:800,lineHeight:1.1,marginBottom:18}}>Hi, I'm{" "}<span style={{background:`linear-gradient(135deg,${C.accent},${C.accent2})`,WebkitBackgroundClip:"text",WebkitTextFillColor:"transparent",backgroundClip:"text"}}>{profile.name}</span><br/><span style={{color:C.text,fontSize:"0.78em"}}><TypeWriter texts={["Web Developer","Mobile App Developer","Full Stack Engineer","UI/UX Enthusiast"]}/></span></h1>
+          <p style={{fontFamily:"DM Sans",fontSize:"clamp(14px,2vw,17px)",color:C.muted,lineHeight:1.8,maxWidth:520,marginBottom:34}}>{profile.bio}</p>
+          <div className="hero-btns" style={{display:"flex",gap:14,flexWrap:"wrap"}}>
+            <button onClick={()=>scroll("Projects")} style={{background:`linear-gradient(135deg,${C.accent},${C.accent2})`,border:"none",color:"#fff",padding:"13px 28px",borderRadius:100,fontFamily:"Syne",fontWeight:700,fontSize:15,cursor:"pointer",boxShadow:"0 0 30px rgba(0,212,255,0.35)"}}>View My Work →</button>
+            <button onClick={()=>scroll("Contact")} style={{background:"transparent",border:`1.5px solid ${C.border}`,color:C.text,padding:"13px 28px",borderRadius:100,fontFamily:"Syne",fontWeight:600,fontSize:15,cursor:"pointer"}}>Hire Me</button>
+          </div>
+          <div className="stats-row" style={{display:"flex",gap:40,marginTop:44,paddingTop:30,borderTop:`1px solid ${C.border}`,flexWrap:"wrap"}}>
+            {[[profile.yearsExp,"Years Exp."],[profile.projectsDone,"Projects Done"],[profile.clients,"Happy Clients"]].map(([n,l])=>(<div key={l}><div style={{fontFamily:"Syne",fontSize:"clamp(24px,4vw,36px)",fontWeight:800,color:C.accent}}>{n}</div><div style={{fontFamily:"DM Sans",fontSize:13,color:C.muted,marginTop:4}}>{l}</div></div>))}
+          </div>
+        </div>
+        <div className="hero-vis" style={{position:"absolute",right:"6%",top:"50%",transform:"translateY(-50%)",width:340,height:340,display:"flex",alignItems:"center",justifyContent:"center"}}>
+          <div style={{position:"absolute",width:340,height:340,border:"1px solid rgba(0,212,255,0.1)",borderRadius:"50%",animation:"spinSlow 20s linear infinite"}}>{[0,60,120,180,240,300].map((d,i)=>(<div key={i} style={{position:"absolute",top:"50%",left:"50%",transform:`rotate(${d}deg) translateX(160px)`,width:8,height:8,background:C.accent,borderRadius:"50%",marginLeft:-4,marginTop:-4,boxShadow:`0 0 10px ${C.accent}`}}/>))}</div>
+          <div style={{position:"absolute",width:265,height:265,border:"1px solid rgba(123,97,255,0.15)",borderRadius:"50%",animation:"spinSlow 15s linear infinite reverse"}}/>
+          <div style={{width:180,height:180,borderRadius:"50%",background:`radial-gradient(circle,rgba(0,212,255,0.15),rgba(123,97,255,0.1),transparent)`,border:"2px solid rgba(0,212,255,0.2)",display:"flex",alignItems:"center",justifyContent:"center",animation:"float 4s ease-in-out infinite",boxShadow:"0 0 60px rgba(0,212,255,0.15)"}}><span style={{fontSize:66}}>👨‍💻</span></div>
+        </div>
+      </section>
+
+      {/* ABOUT */}
+      <section id="About" className="sec" style={{padding:"90px 8%",position:"relative",zIndex:1}}>
+        <SHdr label="About Me" title="Who Am I?"/>
+        <div className="about-grid" style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:50,alignItems:"center",maxWidth:1100,margin:"0 auto"}}>
+          <div><p style={{color:C.muted,fontSize:16,lineHeight:1.9,marginBottom:20}}>I'm a passionate <span style={{color:C.accent}}>Full-Stack Developer</span> specializing in web and mobile development. I transform complex problems into elegant, scalable solutions.</p><p style={{color:C.muted,fontSize:16,lineHeight:1.9,marginBottom:28}}>{profile.bio}</p><div style={{display:"flex",gap:10,flexWrap:"wrap"}}>{[["📍",profile.location],["💼","Freelance & Full-time"],["🌐","Remote Ready"]].map(([ic,lb])=>(<div key={lb} style={{display:"flex",alignItems:"center",gap:8,background:"rgba(0,212,255,0.05)",border:`1px solid ${C.border}`,borderRadius:100,padding:"6px 14px",fontSize:13,color:C.muted}}>{ic} {lb}</div>))}</div></div>
+          <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:14}}>{[["⚡","Fast Delivery"],["🎯","Pixel Perfect"],["🔒","Clean Code"],["📱","Responsive"]].map(([ic,lb])=>(<div key={lb} style={{background:"rgba(0,212,255,0.04)",border:`1px solid ${C.border}`,borderRadius:16,padding:"22px 18px",textAlign:"center"}}><div style={{fontSize:30,marginBottom:10}}>{ic}</div><div style={{fontFamily:"Syne",fontSize:13,fontWeight:600,color:C.text}}>{lb}</div></div>))}</div>
+        </div>
+      </section>
+
+      {/* SERVICES */}
+      <section id="Services" className="sec" style={{padding:"90px 8%",position:"relative",zIndex:1}}>
+        <SHdr label="What I Do" title="My Services"/>
+        <div className="serv-grid" style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(230px,1fr))",gap:20,maxWidth:1100,margin:"0 auto"}}>
+          {services.map(s=><SrvCard key={s.id} s={s}/>)}
+        </div>
+      </section>
+
+      {/* SKILLS */}
+      <section id="Skills" className="sec" style={{padding:"90px 8%",position:"relative",zIndex:1}}>
+        <SHdr label="Expertise" title="Technical Skills"/>
+        <div className="skills-grid" style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:56,maxWidth:1000,margin:"0 auto"}}>
+          <div><div style={{fontFamily:"Syne",fontSize:13,fontWeight:700,color:C.accent,marginBottom:20,letterSpacing:1}}>🌐 WEB DEVELOPMENT</div>{skills.filter(s=>s.category==="Web"||s.category==="Design").map((s,i)=><SkillBar key={s.id} skill={s.name} level={s.level} delay={i*120}/>)}</div>
+          <div><div style={{fontFamily:"Syne",fontSize:13,fontWeight:700,color:C.accent2,marginBottom:20,letterSpacing:1}}>📱 MOBILE & BACKEND</div>{skills.filter(s=>s.category==="Mobile"||s.category==="Backend").map((s,i)=><SkillBar key={s.id} skill={s.name} level={s.level} delay={i*120}/>)}</div>
+        </div>
+      </section>
+
+      {/* PROJECTS */}
+      <section id="Projects" className="sec" style={{padding:"90px 8%",position:"relative",zIndex:1}}>
+        <SHdr label="Portfolio" title="Recent Projects"/>
+        <div className="proj-grid" style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(280px,1fr))",gap:20,maxWidth:1100,margin:"0 auto"}}>
+          {projects.map(p=><ProjCard key={p.id} p={p}/>)}
+        </div>
+      </section>
+
+      {/* CONTACT */}
+      <section id="Contact" className="sec" style={{padding:"90px 8% 60px",position:"relative",zIndex:1}}>
+        <SHdr label="Let's Talk" title="Get In Touch"/>
+        <div className="contact-grid" style={{maxWidth:800,margin:"0 auto",display:"grid",gridTemplateColumns:"1fr 1fr",gap:20,marginBottom:22}}>
+          <CtcCard icon="💬" label="WhatsApp" value={`+${profile.phone}`} href={`https://wa.me/${profile.phone}`} btnText="Chat on WhatsApp" color={C.green}/>
+          <CtcCard icon="✉️" label="Email" value={profile.email} href={`mailto:${profile.email}`} btnText="Send Email" color={C.accent2}/>
+        </div>
+        <div className="cta-box" style={{maxWidth:800,margin:"0 auto",textAlign:"center",background:`linear-gradient(135deg,rgba(0,212,255,0.08),rgba(123,97,255,0.08))`,border:`1px solid ${C.border}`,borderRadius:22,padding:"44px 34px"}}>
+          <div style={{fontSize:44,marginBottom:14}}>🚀</div>
+          <div style={{fontFamily:"Syne",fontSize:"clamp(18px,3vw,26px)",fontWeight:800,color:C.text,marginBottom:12}}>Ready to Build Something Amazing?</div>
+          <div style={{fontFamily:"DM Sans",fontSize:"clamp(13px,2vw,16px)",color:C.muted,marginBottom:26,lineHeight:1.7}}>Let's collaborate and turn your vision into reality.<br/>Available for freelance projects and full-time positions.</div>
+          <a href={`https://wa.me/${profile.phone}`} target="_blank" rel="noreferrer" style={{textDecoration:"none"}}><button style={{background:`linear-gradient(135deg,${C.accent},${C.accent2})`,border:"none",color:"#000",padding:"13px 32px",borderRadius:100,fontFamily:"Syne",fontWeight:700,fontSize:15,cursor:"pointer",boxShadow:"0 0 30px rgba(0,212,255,0.3)"}}>Start a Project →</button></a>
+        </div>
+      </section>
+
+      <footer style={{textAlign:"center",padding:"26px 8%",borderTop:`1px solid ${C.border}`,position:"relative",zIndex:1}}>
+        <div style={{fontFamily:"Syne",fontSize:17,fontWeight:700,marginBottom:6}}><span style={{color:C.accent}}>{(profile.name||"Mo").slice(0,2)}</span>{(profile.name||"Mohamed").slice(2)}</div>
+        <div style={{fontFamily:"DM Sans",fontSize:12,color:C.muted}}>© 2025 {profile.name}. All rights reserved. Built with ❤️</div>
+      </footer>
+    </div>
+  );
+}
+
+function App(){
+  const[data,setData]=useState(loadData);
+  useEffect(()=>{
+    const a=e=>{if(e.key===SK||e.key===null)setData(loadData());};
+    window.addEventListener("storage",a);
+    const b=()=>{if(document.visibilityState==="visible")setData(loadData());};
+    document.addEventListener("visibilitychange",b);
+    return()=>{window.removeEventListener("storage",a);document.removeEventListener("visibilitychange",b);};
+  },[]);
+  return <Portfolio profile={data.profile} projects={data.projects} skills={data.skills} services={data.services}/>;
+}
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+</body>
+</html>

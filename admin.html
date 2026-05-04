@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin - Mohamed Portfolio</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:#070B14;overflow:hidden;}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:#070B14}::-webkit-scrollbar-thumb{background:rgba(0,212,255,0.2);border-radius:10px}
+input,textarea,select{outline:none;}
+input:focus,textarea:focus,select:focus{border-color:#00D4FF!important;}
+
+/* Responsive sidebar */
+@media(max-width:768px){
+  .admin-layout{flex-direction:column!important;}
+  .sidebar{width:100%!important;height:auto!important;flex-direction:row!important;overflow-x:auto!important;padding:8px!important;border-right:none!important;border-bottom:1px solid rgba(0,212,255,0.12)!important;}
+  .sidebar-logo{display:none!important;}
+  .sidebar-footer{display:none!important;}
+  .sidebar nav{display:flex!important;flex-direction:row!important;padding:0!important;gap:4px!important;overflow-x:auto!important;width:100%!important;}
+  .sidebar nav button{flex-direction:column!important;padding:8px 10px!important;min-width:60px!important;font-size:10px!important;gap:3px!important;border-left:none!important;border-bottom:2px solid transparent!important;}
+  .sidebar nav button.active{border-bottom-color:#00D4FF!important;border-left-color:transparent!important;}
+  .nav-label{font-size:9px!important;}
+  .main-content{height:calc(100vh - 100px)!important;}
+  .topbar{padding:0 14px!important;}
+  .page-pad{padding:16px!important;}
+  .two-col{grid-template-columns:1fr!important;}
+  .three-col{grid-template-columns:1fr 1fr!important;}
+  .msg-grid{grid-template-columns:1fr!important;}
+  .table-row{grid-template-columns:1fr 80px!important;}
+  .table-row .hide-mob{display:none!important;}
+  .stat-grid{grid-template-columns:1fr 1fr!important;}
+}
+@media(max-width:480px){
+  .three-col{grid-template-columns:1fr!important;}
+  .stat-grid{grid-template-columns:1fr!important;}
+}
+</style>
+</head>
+<body><div id="root"></div>
+<script type="text/babel">
+const {useState,useEffect,useRef}=React;
+const SK='portfolio_data';
+const MK='portfolio_messages';
+const PK='portfolio_admin_pass';
+const C={bg:"#070B14",sidebar:"#0A0F1E",card:"rgba(12,20,40,0.9)",border:"rgba(0,212,255,0.12)",accent:"#00D4FF",accent2:"#7B61FF",green:"#00FF88",red:"#FF4466",orange:"#FF9500",gold:"#FFD700",text:"#E8F0FF",muted:"#6B80A8"};
+
+const DEF={
+  profile:{name:"Mohamed",title:"Full Stack Developer",bio:"I craft high-performance web & mobile applications with clean code, stunning interfaces, and seamless user experiences that bring ideas to life.",phone:"201148042591",email:"Mohamed66@gmail.com",location:"Egypt",yearsExp:"3+",projectsDone:"50+",clients:"30+",available:true},
+  projects:[
+    {id:1,title:"E-Commerce Platform",category:"Web",status:"Live",tags:"React,Node.js,MongoDB",desc:"Full-stack shopping platform with payment gateway integration.",icon:"🛒",views:320},
+    {id:2,title:"Health Tracker App",category:"Mobile",status:"Live",tags:"Flutter,Firebase,Dart",desc:"Cross-platform mobile app for fitness tracking and health analytics.",icon:"🏥",views:210},
+    {id:3,title:"Real-Time Chat App",category:"Web",status:"Development",tags:"React Native,Socket.io",desc:"Scalable messaging platform with end-to-end encryption.",icon:"💬",views:180},
+    {id:4,title:"Analytics Dashboard",category:"Web",status:"Live",tags:"Vue.js,D3.js,Python",desc:"Business intelligence dashboard with dynamic charts.",icon:"📊",views:145},
+    {id:5,title:"Real Estate App",category:"Mobile",status:"Live",tags:"Flutter,Google Maps",desc:"Property listing app with AR view and smart search.",icon:"🏘️",views:198},
+    {id:6,title:"E-Learning Platform",category:"Web",status:"Development",tags:"Next.js,AWS,TypeScript",desc:"Interactive LMS with video streaming and progress tracking.",icon:"🎓",views:160},
+  ],
+  skills:[
+    {id:1,name:"React.js / Next.js",level:92,category:"Web"},
+    {id:2,name:"Flutter / Dart",level:88,category:"Mobile"},
+    {id:3,name:"Node.js / Express",level:85,category:"Backend"},
+    {id:4,name:"React Native",level:87,category:"Mobile"},
+    {id:5,name:"TypeScript",level:83,category:"Web"},
+    {id:6,name:"MongoDB / PostgreSQL",level:80,category:"Backend"},
+    {id:7,name:"Firebase / Supabase",level:86,category:"Backend"},
+    {id:8,name:"UI/UX Design",level:78,category:"Design"},
+  ],
+  services:[
+    {id:1,icon:"🌐",title:"Web Development",desc:"Building modern, high-performance web applications using React, Next.js, and Node.js."},
+    {id:2,icon:"📱",title:"Mobile App Development",desc:"Creating cross-platform iOS & Android apps using Flutter and React Native."},
+    {id:3,icon:"🔧",title:"Backend Development",desc:"Designing scalable REST APIs and server-side architectures."},
+    {id:4,icon:"🎨",title:"UI/UX Design",desc:"Designing intuitive, visually stunning interfaces focused on usability."},
+  ],
+  messages:[
+    {id:1,name:"Ahmed Hassan",email:"ahmed@mail.com",msg:"I need a mobile app for my restaurant. Can you help?",date:"2025-04-28",read:false},
+    {id:2,name:"Sara Mohamed",email:"sara@mail.com",msg:"Looking for a web developer. What's your rate?",date:"2025-04-26",read:false},
+    {id:3,name:"John Smith",email:"john@mail.com",msg:"Impressive portfolio! Are you available for remote work?",date:"2025-04-22",read:true},
+  ],
+};
+
+function loadAll(){
+  try{
+    const d=JSON.parse(localStorage.getItem(SK)||'{}');
+    const m=JSON.parse(localStorage.getItem(MK)||'null');
+    return{
+      profile:d.profile||DEF.profile,
+      projects:d.projects||DEF.projects,
+      skills:d.skills||DEF.skills,
+      services:d.services||DEF.services,
+      messages:m||DEF.messages,
+    };
+  }catch{return{...DEF};}
+}
+function saveAll(data){
+  try{
+    localStorage.setItem(SK,JSON.stringify({profile:data.profile,projects:data.projects,skills:data.skills,services:data.services}));
+    localStorage.setItem(MK,JSON.stringify(data.messages));
+  }catch(e){}
+}
+function getPass(){return localStorage.getItem(PK)||'mohamed123';}
+
+/* ── Atoms ── */
+function FI({label,value,onChange,type="text",placeholder=""}){return(<div style={{marginBottom:14}}>{label&&<div style={{fontFamily:"DM Sans",fontSize:10,color:C.muted,marginBottom:6,letterSpacing:1,textTransform:"uppercase"}}>{label}</div>}<input type={type} value={value} onChange={e=>onChange(e.target.value)} placeholder={placeholder} style={{width:"100%",background:"rgba(0,212,255,0.04)",border:`1px solid ${C.border}`,borderRadius:9,padding:"9px 13px",color:C.text,fontFamily:"DM Sans",fontSize:13}}/></div>);}
+function FT({label,value,onChange,rows=3,placeholder=""}){return(<div style={{marginBottom:14}}>{label&&<div style={{fontFamily:"DM Sans",fontSize:10,color:C.muted,marginBottom:6,letterSpacing:1,textTransform:"uppercase"}}>{label}</div>}<textarea value={value} onChange={e=>onChange(e.target.value)} rows={rows} placeholder={placeholder} style={{width:"100%",background:"rgba(0,212,255,0.04)",border:`1px solid ${C.border}`,borderRadius:9,padding:"9px 13px",color:C.text,fontFamily:"DM Sans",fontSize:13,resize:"vertical"}}/></div>);}
+function FS({label,value,onChange,options}){return(<div style={{marginBottom:14}}>{label&&<div style={{fontFamily:"DM Sans",fontSize:10,color:C.muted,marginBottom:6,letterSpacing:1,textTransform:"uppercase"}}>{label}</div>}<select value={value} onChange={e=>onChange(e.target.value)} style={{width:"100%",background:"#0A0F1E",border:`1px solid ${C.border}`,borderRadius:9,padding:"9px 13px",color:C.text,fontFamily:"DM Sans",fontSize:13}}>{options.map(o=><option key={o} value={o}>{o}</option>)}</select></div>);}
+function Btn({children,onClick,color=C.accent,outline=false,full=false,small=false}){const[h,setH]=useState(false);return(<button onClick={onClick} onMouseEnter={()=>setH(true)} onMouseLeave={()=>setH(false)} style={{background:outline?"transparent":h?color+"CC":color,border:`1px solid ${color}`,color:outline?color:"#000",borderRadius:100,padding:small?"5px 14px":"8px 20px",fontFamily:"Syne",fontWeight:700,fontSize:small?11:13,cursor:"pointer",transition:"all .2s",boxShadow:!outline?`0 0 14px ${color}33`:"none",width:full?"100%":"auto"}}>{children}</button>);}
+function IBtn({children,onClick,bg,color,bdr,px=10}){return(<button onClick={onClick} style={{background:bg,border:`1px solid ${bdr}44`,color,borderRadius:8,padding:`4px ${px}px`,cursor:"pointer",fontSize:12,fontFamily:"DM Sans",fontWeight:600,whiteSpace:"nowrap"}}>{children}</button>);}
+function Bdg({children,color=C.accent}){return <span style={{background:color+"18",color,border:`1px solid ${color}44`,borderRadius:100,padding:"2px 10px",fontSize:11,fontFamily:"DM Sans",fontWeight:600,whiteSpace:"nowrap"}}>{children}</span>;}
+function SC({icon,label,value,sub,color}){return(<div style={{background:C.card,border:`1px solid ${C.border}`,borderRadius:14,padding:"18px",position:"relative",overflow:"hidden"}}><div style={{position:"absolute",top:-12,right:-12,width:60,height:60,background:color+"0C",borderRadius:"50%"}}/><div style={{fontSize:22,marginBottom:8}}>{icon}</div><div style={{fontFamily:"JetBrains Mono",fontSize:24,fontWeight:700,color,marginBottom:2}}>{value}</div><div style={{fontFamily:"Syne",fontSize:12,fontWeight:700,color:C.text,marginBottom:2}}>{label}</div>{sub&&<div style={{fontFamily:"DM Sans",fontSize:10,color:C.muted}}>{sub}</div>}</div>);}
+function PH({title,sub,children}){return(<div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:20,flexWrap:"wrap",gap:10}}><div><h1 style={{fontFamily:"Syne",fontSize:"clamp(18px,3vw,22px)",fontWeight:800,color:C.text,marginBottom:3}}>{title}</h1><p style={{fontFamily:"DM Sans",fontSize:12,color:C.muted}}>{sub}</p></div>{children}</div>);}
+function SH({children}){return <div style={{fontFamily:"Syne",fontSize:12,fontWeight:700,color:C.accent,marginBottom:14,paddingBottom:8,borderBottom:`1px solid ${C.border}`}}>{children}</div>;}
+function Modal({title,onClose,children}){return(<div style={{position:"fixed",inset:0,background:"rgba(0,0,0,0.78)",backdropFilter:"blur(6px)",zIndex:9999,display:"flex",alignItems:"center",justifyContent:"center",padding:"16px"}}><div style={{background:"#0B1525",border:`1px solid ${C.border}`,borderRadius:18,padding:"24px",width:"100%",maxWidth:500,maxHeight:"90vh",overflowY:"auto"}}><div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:18}}><div style={{fontFamily:"Syne",fontSize:15,fontWeight:700,color:C.text}}>{title}</div><button onClick={onClose} style={{background:"rgba(255,68,102,0.1)",border:`1px solid ${C.red}44`,color:C.red,borderRadius:"50%",width:30,height:30,cursor:"pointer",fontFamily:"Syne",fontWeight:700,fontSize:13}}>✕</button></div>{children}</div></div>);}
+function Confirm({msg,onYes,onNo}){return(<div style={{position:"fixed",inset:0,background:"rgba(0,0,0,0.8)",backdropFilter:"blur(6px)",zIndex:10000,display:"flex",alignItems:"center",justifyContent:"center",padding:"16px"}}><div style={{background:"#0B1525",border:`1px solid ${C.red}44`,borderRadius:18,padding:"28px",width:"100%",maxWidth:360,textAlign:"center"}}><div style={{fontSize:40,marginBottom:12}}>🗑️</div><div style={{fontFamily:"Syne",fontSize:16,fontWeight:700,color:C.text,marginBottom:8}}>Confirm Delete</div><div style={{fontFamily:"DM Sans",fontSize:13,color:C.muted,marginBottom:22}}>{msg}</div><div style={{display:"flex",gap:12,justifyContent:"center"}}><Btn onClick={onNo} outline color={C.muted}>Cancel</Btn><Btn onClick={onYes} color={C.red}>Delete</Btn></div></div></div>);}
+
+/* ── Icon Picker ── */
+function IconPick({value,onChange}){
+  const ICONS=["🚀","🛒","📱","💬","🏥","📊","🎓","🏘️","🎮","💡","🔧","🌐","🔒","📈","⚡","🔥","🎨","🛠️","🌍","💎"];
+  return(<div style={{marginBottom:14}}><div style={{fontFamily:"DM Sans",fontSize:10,color:C.muted,marginBottom:8,letterSpacing:1,textTransform:"uppercase"}}>Icon</div><div style={{display:"flex",flexWrap:"wrap",gap:6}}>{ICONS.map(ic=>(<button key={ic} onClick={()=>onChange(ic)} style={{width:38,height:38,borderRadius:9,border:`1px solid ${value===ic?C.accent:C.border}`,background:value===ic?"rgba(0,212,255,0.1)":"transparent",fontSize:18,cursor:"pointer"}}>{ic}</button>))}</div></div>);
+}
+
+/* ── Pages ── */
+function DHome({data}){
+  const{profile,projects,messages,skills}=data;
+  const unread=messages.filter(m=>!m.read).length;
+  const live=projects.filter(p=>p.status==="Live").length;
+  return(
+    <div>
+      <PH title="Dashboard" sub={`Welcome back, ${profile.name} 👋`}/>
+      <div className="stat-grid" style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(140px,1fr))",gap:12,marginBottom:20}}>
+        <SC icon="📁" label="Projects" value={projects.length} sub={`${live} Live`} color={C.accent}/>
+        <SC icon="✉️" label="Messages" value={unread} sub="Unread" color={C.green}/>
+        <SC icon="⚡" label="Skills" value={skills.length} sub="Total" color={C.accent2}/>
+        <SC icon="👁️" label="Views" value={projects.reduce((a,p)=>a+p.views,0)} sub="All projects" color={C.gold}/>
+      </div>
+      <div style={{background:C.card,border:`1px solid ${C.border}`,borderRadius:14,padding:"20px",marginBottom:16}}>
+        <SH>📨 Recent Messages</SH>
+        {messages.length===0&&<div style={{color:C.muted,fontFamily:"DM Sans",fontSize:13}}>No messages yet.</div>}
+        {messages.slice(0,3).map(m=>(<div key={m.id} style={{display:"flex",alignItems:"center",gap:10,padding:"9px 0",borderBottom:`1px solid ${C.border}`}}><div style={{width:34,height:34,borderRadius:"50%",background:C.accent+"22",display:"flex",alignItems:"center",justifyContent:"center",fontFamily:"Syne",fontWeight:700,color:C.accent,flexShrink:0,fontSize:14}}>{m.name[0]}</div><div style={{flex:1,minWidth:0}}><div style={{fontFamily:"Syne",fontSize:12,fontWeight:700,color:C.text}}>{m.name}{!m.read&&<span style={{color:C.green,fontSize:9,marginLeft:5}}>● NEW</span>}</div><div style={{fontFamily:"DM Sans",fontSize:11,color:C.muted,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{m.msg}</div></div><div style={{fontFamily:"DM Sans",fontSize:10,color:C.muted,flexShrink:0}}>{m.date}</div></div>))}
+      </div>
+      <div style={{background:C.card,border:`1px solid ${C.border}`,borderRadius:14,padding:"20px"}}>
+        <SH>📋 Profile Summary (Live on Portfolio)</SH>
+        <div className="two-col" style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:10}}>
+          {[["Name",profile.name],["Title",profile.title],["Email",profile.email],["Phone","+"+profile.phone],["Location",profile.location],["Status",profile.available?"✅ Available":"❌ Not Available"]].map(([k,v])=>(<div key={k} style={{background:"rgba(0,212,255,0.04)",borderRadius:9,padding:"9px 12px"}}><div style={{fontFamily:"DM Sans",fontSize:9,color:C.muted,textTransform:"uppercase",letterSpacing:1,marginBottom:2}}>{k}</div><div style={{fontFamily:"Syne",fontSize:12,fontWeight:600,color:C.text,wordBreak:"break-all"}}>{v}</div></div>))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function DProfile({data,onSave}){
+  const[f,setF]=useState({...data.profile});
+  const[saved,setSaved]=useState(false);
+  const save=()=>{onSave({...data,profile:f});setSaved(true);setTimeout(()=>setSaved(false),2500);};
+  return(
+    <div>
+      <PH title="Profile" sub="Changes apply instantly to portfolio after saving"/>
+      <div className="two-col" style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:18}}>
+        <div style={{background:C.card,border:`1px solid ${C.border}`,borderRadius:14,padding:"22px"}}>
+          <SH>👤 Personal Info</SH>
+          <FI label="Full Name" value={f.name} onChange={v=>setF(p=>({...p,name:v}))}/>
+          <FI label="Job Title" value={f.title} onChange={v=>setF(p=>({...p,title:v}))}/>
+          <FT label="Bio" value={f.bio} onChange={v=>setF(p=>({...p,bio:v}))} rows={4}/>
+          <FI label="Location" value={f.location} onChange={v=>setF(p=>({...p,location:v}))}/>
+          <div style={{marginBottom:14}}>
+            <div style={{fontFamily:"DM Sans",fontSize:10,color:C.muted,marginBottom:8,letterSpacing:1,textTransform:"uppercase"}}>Availability</div>
+            <div style={{display:"flex",gap:10}}>
+              {[true,false].map(val=>(<button key={String(val)} onClick={()=>setF(p=>({...p,available:val}))} style={{flex:1,padding:"9px",borderRadius:10,border:`1px solid ${f.available===val?(val?C.green:C.red):C.border}`,background:f.available===val?(val?"rgba(0,255,136,0.1)":"rgba(255,68,102,0.1)"):"transparent",color:f.available===val?(val?C.green:C.red):C.muted,fontFamily:"DM Sans",fontSize:13,fontWeight:600,cursor:"pointer"}}>{val?"✅ Available":"❌ Not Available"}</button>))}
+            </div>
+          </div>
+        </div>
+        <div style={{display:"flex",flexDirection:"column",gap:16}}>
+          <div style={{background:C.card,border:`1px solid ${C.border}`,borderRadius:14,padding:"22px"}}>
+            <SH>📞 Contact Info</SH>
+            <FI label="WhatsApp (digits only, no + or spaces)" value={f.phone} onChange={v=>setF(p=>({...p,phone:v}))} placeholder="201148042591"/>
+            <FI label="Email Address" value={f.email} onChange={v=>setF(p=>({...p,email:v}))} type="email"/>
+            <div style={{background:"rgba(0,212,255,0.05)",border:`1px solid ${C.border}`,borderRadius:9,padding:"10px 12px",marginTop:4}}>
+              <div style={{fontFamily:"DM Sans",fontSize:10,color:C.muted,marginBottom:4}}>🔗 Generated links:</div>
+              <div style={{fontFamily:"JetBrains Mono",fontSize:10,color:C.accent,marginBottom:2}}>wa.me/{f.phone}</div>
+              <div style={{fontFamily:"JetBrains Mono",fontSize:10,color:C.accent2}}>mailto:{f.email}</div>
+            </div>
+          </div>
+          <div style={{background:C.card,border:`1px solid ${C.border}`,borderRadius:14,padding:"22px"}}>
+            <SH>📊 Hero Stats</SH>
+            <div className="three-col" style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:10}}>
+              {[["yearsExp","Years Exp"],["projectsDone","Projects"],["clients","Clients"]].map(([k,l])=>(<FI key={k} label={l} value={f[k]} onChange={v=>setF(p=>({...p,[k]:v}))}/>))}
+            </div>
+          </div>
+        </div>
+      </div>
+      <div style={{marginTop:18,display:"flex",justifyContent:"flex-end",alignItems:"center",gap:14,flexWrap:"wrap"}}>
+        {saved&&<span style={{fontFamily:"DM Sans",fontSize:13,color:C.green}}>✅ Saved! Portfolio updated.</span>}
+        <Btn onClick={save} color={C.green}>💾 Save & Apply to Portfolio</Btn>
+      </div>
+    </div>
+  );
+}
+
+function DProjects({data,onSave}){
+  const projects=data.projects;
+  const[modal,setModal]=useState(null);
+  const[confirm,setConfirm]=useState(null);
+  const EMPTY={title:"",category:"Web",status:"Development",tags:"",desc:"",icon:"🚀",views:0};
+  const[f,setF]=useState(EMPTY);
+  const sc={Live:C.green,Development:C.orange,Paused:C.red};
+  const openAdd=()=>{setF(EMPTY);setModal("add");};
+  const openEdit=(p)=>{setF({...p});setModal("edit");};
+  const save=()=>{
+    if(!f.title.trim())return;
+    const updated=modal==="add"?[...projects,{...f,id:Date.now(),views:0}]:projects.map(x=>x.id===f.id?{...f}:x);
+    onSave({...data,projects:updated});setModal(null);
+  };
+  const del=(id)=>{onSave({...data,projects:projects.filter(p=>p.id!==id)});setConfirm(null);};
+  return(
+    <div>
+      <PH title="Projects" sub={`${projects.length} projects total`}><Btn onClick={openAdd}>+ Add Project</Btn></PH>
+      <div style={{background:C.card,border:`1px solid ${C.border}`,borderRadius:14,overflow:"hidden"}}>
+        {projects.length===0&&<div style={{padding:32,textAlign:"center",color:C.muted,fontFamily:"DM Sans"}}>No projects yet. Click "+ Add Project" to start.</div>}
+        {projects.map((p,i)=>(
+          <div key={p.id} style={{display:"flex",alignItems:"center",gap:12,padding:"13px 16px",borderBottom:i<projects.length-1?`1px solid rgba(0,212,255,0.06)`:"none",flexWrap:"wrap"}}>
+            <span style={{fontSize:24,flexShrink:0}}>{p.icon}</span>
+            <div style={{flex:1,minWidth:120}}>
+              <div style={{fontFamily:"Syne",fontSize:13,fontWeight:700,color:C.text,marginBottom:3}}>{p.title}</div>
+              <div style={{display:"flex",gap:6,flexWrap:"wrap",alignItems:"center"}}>
+                <Bdg color={C.accent}>{p.category}</Bdg>
+                <Bdg color={sc[p.status]||C.accent}>{p.status}</Bdg>
+                <span style={{fontFamily:"DM Sans",fontSize:10,color:C.muted}}>{p.tags}</span>
+              </div>
+            </div>
+            <div style={{display:"flex",gap:7,flexShrink:0}}>
+              <IBtn onClick={()=>openEdit(p)} bg="rgba(0,212,255,0.1)" color={C.accent} bdr={C.accent}>✏️ Edit</IBtn>
+              <IBtn onClick={()=>setConfirm(p.id)} bg="rgba(255,68,102,0.1)" color={C.red} bdr={C.red}>🗑️ Delete</IBtn>
+            </div>
+          </div>
+        ))}
+      </div>
+      {confirm&&<Confirm msg="Are you sure you want to delete this project?" onYes={()=>del(confirm)} onNo={()=>setConfirm(null)}/>}
+      {modal&&(
+        <Modal title={modal==="add"?"Add New Project":"Edit Project"} onClose={()=>setModal(null)}>
+          <IconPick value={f.icon} onChange={v=>setF(p=>({...p,icon:v}))}/>
+          <FI label="Project Title *" value={f.title} onChange={v=>setF(p=>({...p,title:v}))} placeholder="My Awesome Project"/>
+          <FS label="Category" value={f.category} onChange={v=>setF(p=>({...p,category:v}))} options={["Web","Mobile","Backend","Other"]}/>
+          <FS label="Status" value={f.status} onChange={v=>setF(p=>({...p,status:v}))} options={["Live","Development","Paused"]}/>
+          <FI label="Tags (comma separated)" value={f.tags} onChange={v=>setF(p=>({...p,tags:v}))} placeholder="React, Node.js, MongoDB"/>
+          <FT label="Description" value={f.desc} onChange={v=>setF(p=>({...p,desc:v}))} placeholder="Brief description of the project..."/>
+          <div style={{display:"flex",gap:10,justifyContent:"flex-end",marginTop:10}}>
+            <Btn onClick={()=>setModal(null)} outline>Cancel</Btn>
+            <Btn onClick={save}>{modal==="add"?"Add Project":"Save Changes"}</Btn>
+          </div>
+        </Modal>
+      )}
+    </div>
+  );
+}
+
+function DSkills({data,onSave}){
+  const skills=data.skills;
+  const[modal,setModal]=useState(false);
+  const[f,setF]=useState({name:"",level:80,category:"Web"});
+  const[eid,setEid]=useState(null);
+  const[confirm,setConfirm]=useState(null);
+  const openAdd=()=>{setF({name:"",level:80,category:"Web"});setEid(null);setModal(true);};
+  const openEdit=(s)=>{setF({name:s.name,level:s.level,category:s.category});setEid(s.id);setModal(true);};
+  const save=()=>{
+    if(!f.name.trim())return;
+    const updated=!eid?[...skills,{...f,id:Date.now(),level:Number(f.level)}]:skills.map(s=>s.id===eid?{...s,...f,level:Number(f.level)}:s);
+    onSave({...data,skills:updated});setModal(false);
+  };
+  const del=(id)=>{onSave({...data,skills:skills.filter(s=>s.id!==id)});setConfirm(null);};
+  return(
+    <div>
+      <PH title="Skills" sub={`${skills.length} skills listed`}><Btn onClick={openAdd}>+ Add Skill</Btn></PH>
+      <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(260px,1fr))",gap:12}}>
+        {skills.map(s=>(
+          <div key={s.id} style={{background:C.card,border:`1px solid ${C.border}`,borderRadius:13,padding:"16px"}}>
+            <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:10}}>
+              <div><div style={{fontFamily:"Syne",fontSize:13,fontWeight:700,color:C.text,marginBottom:4}}>{s.name}</div><Bdg color={C.accent}>{s.category}</Bdg></div>
+              <div style={{display:"flex",gap:6}}>
+                <IBtn onClick={()=>openEdit(s)} bg="rgba(0,212,255,0.1)" color={C.accent} bdr={C.accent}>✏️</IBtn>
+                <IBtn onClick={()=>setConfirm(s.id)} bg="rgba(255,68,102,0.1)" color={C.red} bdr={C.red}>🗑️</IBtn>
+              </div>
+            </div>
+            <div style={{display:"flex",justifyContent:"space-between",marginBottom:6}}>
+              <span style={{fontFamily:"DM Sans",fontSize:11,color:C.muted}}>Level</span>
+              <span style={{fontFamily:"JetBrains Mono",fontSize:12,color:C.accent}}>{s.level}%</span>
+            </div>
+            <div style={{background:"rgba(0,212,255,0.08)",borderRadius:100,height:6}}><div style={{width:`${s.level}%`,height:"100%",borderRadius:100,background:`linear-gradient(90deg,${C.accent},${C.accent2})`}}/></div>
+          </div>
+        ))}
+      </div>
+      {confirm&&<Confirm msg="Delete this skill?" onYes={()=>del(confirm)} onNo={()=>setConfirm(null)}/>}
+      {modal&&(
+        <Modal title={eid?"Edit Skill":"Add Skill"} onClose={()=>setModal(false)}>
+          <FI label="Skill Name *" value={f.name} onChange={v=>setF(p=>({...p,name:v}))} placeholder="React.js / Next.js"/>
+          <FS label="Category" value={f.category} onChange={v=>setF(p=>({...p,category:v}))} options={["Web","Mobile","Backend","Design","Other"]}/>
+          <div style={{marginBottom:14}}><div style={{fontFamily:"DM Sans",fontSize:10,color:C.muted,marginBottom:8,letterSpacing:1,textTransform:"uppercase"}}>Level: <span style={{color:C.accent,fontFamily:"JetBrains Mono"}}>{f.level}%</span></div><input type="range" min="10" max="100" value={f.level} onChange={e=>setF(p=>({...p,level:e.target.value}))} style={{width:"100%",accentColor:C.accent}}/></div>
+          <div style={{display:"flex",gap:10,justifyContent:"flex-end"}}>
+            <Btn onClick={()=>setModal(false)} outline>Cancel</Btn>
+            <Btn onClick={save}>{eid?"Save Changes":"Add Skill"}</Btn>
+          </div>
+        </Modal>
+      )}
+    </div>
+  );
+}
+
+function DServices({data,onSave}){
+  const services=data.services;
+  const[modal,setModal]=useState(null);
+  const EMPTY={title:"",desc:"",icon:"🚀"};
+  const[f,setF]=useState(EMPTY);
+  const[confirm,setConfirm]=useState(null);
+  const openAdd=()=>{setF(EMPTY);setModal("add");};
+  const openEdit=(s)=>{setF({...s});setModal("edit");};
+  const save=()=>{
+    if(!f.title.trim())return;
+    const updated=modal==="add"?[...services,{...f,id:Date.now()}]:services.map(s=>s.id===f.id?{...f}:s);
+    onSave({...data,services:updated});setModal(null);
+  };
+  const del=(id)=>{onSave({...data,services:services.filter(s=>s.id!==id)});setConfirm(null);};
+  return(
+    <div>
+      <PH title="Services" sub={`${services.length} services listed`}><Btn onClick={openAdd}>+ Add Service</Btn></PH>
+      <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(260px,1fr))",gap:12}}>
+        {services.map(s=>(
+          <div key={s.id} style={{background:C.card,border:`1px solid ${C.border}`,borderRadius:13,padding:"18px"}}>
+            <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:10}}>
+              <div style={{fontSize:34}}>{s.icon}</div>
+              <div style={{display:"flex",gap:6}}>
+                <IBtn onClick={()=>openEdit(s)} bg="rgba(0,212,255,0.1)" color={C.accent} bdr={C.accent}>✏️</IBtn>
+                <IBtn onClick={()=>setConfirm(s.id)} bg="rgba(255,68,102,0.1)" color={C.red} bdr={C.red}>🗑️</IBtn>
+              </div>
+            </div>
+            <div style={{fontFamily:"Syne",fontSize:14,fontWeight:700,color:C.text,marginBottom:6}}>{s.title}</div>
+            <div style={{fontFamily:"DM Sans",fontSize:12,color:C.muted,lineHeight:1.7}}>{s.desc}</div>
+          </div>
+        ))}
+      </div>
+      {confirm&&<Confirm msg="Delete this service?" onYes={()=>del(confirm)} onNo={()=>setConfirm(null)}/>}
+      {modal&&(
+        <Modal title={modal==="add"?"Add Service":"Edit Service"} onClose={()=>setModal(null)}>
+          <IconPick value={f.icon} onChange={v=>setF(p=>({...p,icon:v}))}/>
+          <FI label="Service Title *" value={f.title} onChange={v=>setF(p=>({...p,title:v}))} placeholder="Web Development"/>
+          <FT label="Description" value={f.desc} onChange={v=>setF(p=>({...p,desc:v}))} placeholder="Describe this service..."/>
+          <div style={{display:"flex",gap:10,justifyContent:"flex-end",marginTop:10}}>
+            <Btn onClick={()=>setModal(null)} outline>Cancel</Btn>
+            <Btn onClick={save}>{modal==="add"?"Add Service":"Save Changes"}</Btn>
+          </div>
+        </Modal>
+      )}
+    </div>
+  );
+}
+
+function DMessages({data,onSave}){
+  const messages=data.messages;
+  const[sel,setSel]=useState(null);
+  const[confirm,setConfirm]=useState(null);
+  const markRead=(id)=>onSave({...data,messages:messages.map(m=>m.id===id?{...m,read:true}:m)});
+  const del=(id)=>{onSave({...data,messages:messages.filter(m=>m.id!==id)});setSel(null);setConfirm(null);};
+  return(
+    <div>
+      <PH title="Messages" sub={`${messages.filter(m=>!m.read).length} unread`}/>
+      <div className="msg-grid" style={{display:"grid",gridTemplateColumns:"1fr 1.5fr",gap:16}}>
+        <div style={{background:C.card,border:`1px solid ${C.border}`,borderRadius:14,overflow:"hidden",maxHeight:"calc(100vh - 220px)",overflowY:"auto"}}>
+          {messages.length===0&&<div style={{padding:28,textAlign:"center",color:C.muted,fontFamily:"DM Sans",fontSize:13}}>No messages.</div>}
+          {messages.map(m=>(<div key={m.id} onClick={()=>{setSel(m);markRead(m.id);}} style={{padding:"13px 15px",borderBottom:`1px solid ${C.border}`,cursor:"pointer",background:sel?.id===m.id?"rgba(0,212,255,0.06)":"transparent",borderLeft:sel?.id===m.id?`3px solid ${C.accent}`:"3px solid transparent",transition:"all .2s"}}><div style={{display:"flex",justifyContent:"space-between",marginBottom:3}}><div style={{fontFamily:"Syne",fontSize:12,fontWeight:700,color:C.text}}>{m.name}{!m.read&&<span style={{color:C.green,fontSize:9,marginLeft:5}}>●</span>}</div><div style={{fontFamily:"DM Sans",fontSize:10,color:C.muted}}>{m.date}</div></div><div style={{fontFamily:"DM Sans",fontSize:11,color:C.muted,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{m.msg}</div></div>))}
+        </div>
+        <div style={{background:C.card,border:`1px solid ${C.border}`,borderRadius:14,padding:"20px"}}>
+          {!sel?(<div style={{display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",height:200,color:C.muted}}><div style={{fontSize:40,marginBottom:10}}>✉️</div><div style={{fontFamily:"DM Sans",fontSize:13}}>Select a message</div></div>):(<>
+            <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:16,flexWrap:"wrap",gap:10}}>
+              <div><div style={{fontFamily:"Syne",fontSize:16,fontWeight:700,color:C.text,marginBottom:4}}>{sel.name}</div><a href={`mailto:${sel.email}`} style={{fontFamily:"DM Sans",fontSize:12,color:C.accent,textDecoration:"none"}}>{sel.email}</a><div style={{fontFamily:"DM Sans",fontSize:10,color:C.muted,marginTop:3}}>{sel.date}</div></div>
+              <IBtn onClick={()=>setConfirm(sel.id)} bg="rgba(255,68,102,0.1)" color={C.red} bdr={C.red} px={12}>🗑️ Delete</IBtn>
+            </div>
+            <div style={{background:"rgba(0,212,255,0.04)",border:`1px solid ${C.border}`,borderRadius:10,padding:"13px",fontFamily:"DM Sans",fontSize:14,color:C.text,lineHeight:1.7,marginBottom:16}}>{sel.msg}</div>
+            <a href={`mailto:${sel.email}`} style={{textDecoration:"none"}}><Btn>✉️ Reply via Email</Btn></a>
+          </>)}
+        </div>
+      </div>
+      {confirm&&<Confirm msg="Delete this message?" onYes={()=>del(confirm)} onNo={()=>setConfirm(null)}/>}
+    </div>
+  );
+}
+
+function DSecurity(){
+  const[old,setOld]=useState("");const[np,setNp]=useState("");const[cf,setCf]=useState("");
+  const[msg,setMsg]=useState(null);
+  const save=()=>{
+    if(!old||!np||!cf){setMsg({t:"e",v:"Please fill all fields."});return;}
+    if(old!==getPass()){setMsg({t:"e",v:"Current password is incorrect."});return;}
+    if(np!==cf){setMsg({t:"e",v:"New passwords don't match."});return;}
+    if(np.length<6){setMsg({t:"e",v:"Password must be at least 6 characters."});return;}
+    localStorage.setItem(PK,np);
+    setMsg({t:"ok",v:"Password changed successfully!"});
+    setOld("");setNp("");setCf("");
+  };
+  return(
+    <div>
+      <PH title="Security" sub="Change your admin password"/>
+      <div style={{maxWidth:400,background:C.card,border:`1px solid ${C.border}`,borderRadius:14,padding:"26px"}}>
+        <div style={{fontSize:40,textAlign:"center",marginBottom:16}}>🔐</div>
+        <FI label="Current Password" value={old} onChange={setOld} type="password" placeholder="••••••••"/>
+        <FI label="New Password" value={np} onChange={setNp} type="password" placeholder="••••••••"/>
+        <FI label="Confirm New Password" value={cf} onChange={setCf} type="password" placeholder="••••••••"/>
+        {msg&&<div style={{background:msg.t==="e"?C.red+"15":C.green+"15",border:`1px solid ${msg.t==="e"?C.red:C.green}44`,borderRadius:9,padding:"9px 13px",fontFamily:"DM Sans",fontSize:12,color:msg.t==="e"?C.red:C.green,marginBottom:14}}>{msg.v}</div>}
+        <Btn onClick={save} full>🔐 Change Password</Btn>
+      </div>
+    </div>
+  );
+}
+
+/* ── Main Admin ── */
+function Admin({data,onUpdate,onLogout}){
+  const[page,setPage]=useState("home");
+  const unread=data.messages.filter(m=>!m.read).length;
+  const NAV=[
+    {id:"home",icon:"📊",label:"Dashboard"},
+    {id:"profile",icon:"👤",label:"Profile"},
+    {id:"projects",icon:"📁",label:"Projects"},
+    {id:"skills",icon:"⚡",label:"Skills"},
+    {id:"services",icon:"🛠️",label:"Services"},
+    {id:"messages",icon:"✉️",label:"Messages",badge:unread},
+    {id:"security",icon:"🔐",label:"Security"},
+  ];
+  return(
+    <div className="admin-layout" style={{display:"flex",height:"100vh",background:C.bg,color:C.text,fontFamily:"DM Sans,sans-serif",overflow:"hidden"}}>
+      {/* Sidebar */}
+      <aside className="sidebar" style={{width:215,background:C.sidebar,borderRight:`1px solid ${C.border}`,display:"flex",flexDirection:"column",flexShrink:0,overflowY:"auto"}}>
+        <div className="sidebar-logo" style={{padding:"18px 15px",borderBottom:`1px solid ${C.border}`,display:"flex",alignItems:"center",gap:10,flexShrink:0}}>
+          <div style={{width:34,height:34,borderRadius:9,background:`linear-gradient(135deg,${C.accent},${C.accent2})`,display:"flex",alignItems:"center",justifyContent:"center",fontFamily:"Syne",fontWeight:800,fontSize:15,color:"#000",flexShrink:0}}>{data.profile.name?data.profile.name[0]:"M"}</div>
+          <div style={{fontFamily:"Syne",fontWeight:800,fontSize:14}}><span style={{color:C.accent}}>Admin</span> Panel</div>
+        </div>
+        <nav style={{flex:1,padding:"12px 9px",overflowY:"auto"}}>
+          {NAV.map(n=>(<button key={n.id} onClick={()=>setPage(n.id)} className={page===n.id?"active":""} style={{width:"100%",display:"flex",alignItems:"center",gap:9,padding:"9px 11px",borderRadius:10,border:"none",background:page===n.id?"rgba(0,212,255,0.1)":"transparent",color:page===n.id?C.accent:C.muted,cursor:"pointer",marginBottom:2,transition:"all .2s",borderLeft:page===n.id?`3px solid ${C.accent}`:"3px solid transparent",fontFamily:"DM Sans",fontSize:13,fontWeight:600}}>
+            <span style={{fontSize:15,flexShrink:0}}>{n.icon}</span>
+            <span className="nav-label" style={{flex:1,textAlign:"left"}}>{n.label}</span>
+            {n.badge>0&&<span style={{background:C.green,color:"#000",borderRadius:100,padding:"1px 6px",fontSize:10,fontWeight:700,fontFamily:"JetBrains Mono"}}>{n.badge}</span>}
+          </button>))}
+        </nav>
+        <div className="sidebar-footer" style={{padding:"10px 9px",borderTop:`1px solid ${C.border}`,display:"flex",flexDirection:"column",gap:5,flexShrink:0}}>
+          <a href="index.html" style={{textDecoration:"none"}}><button style={{width:"100%",display:"flex",alignItems:"center",gap:9,padding:"8px 11px",borderRadius:10,border:"none",background:"rgba(0,212,255,0.07)",color:C.accent,cursor:"pointer",fontFamily:"DM Sans",fontSize:13,fontWeight:600}}>🌐 <span>View Portfolio</span></button></a>
+          <button onClick={onLogout} style={{width:"100%",display:"flex",alignItems:"center",gap:9,padding:"8px 11px",borderRadius:10,border:"none",background:"rgba(255,68,102,0.07)",color:C.red,cursor:"pointer",fontFamily:"DM Sans",fontSize:13,fontWeight:600}}>🚪 <span>Logout</span></button>
+        </div>
+      </aside>
+      {/* Content */}
+      <div style={{flex:1,display:"flex",flexDirection:"column",overflow:"hidden"}}>
+        <header className="topbar" style={{height:56,background:C.sidebar,borderBottom:`1px solid ${C.border}`,display:"flex",alignItems:"center",padding:"0 22px",gap:12,flexShrink:0}}>
+          <div style={{fontFamily:"Syne",fontWeight:700,fontSize:14,color:C.text}}>{NAV.find(n=>n.id===page)?.icon} {NAV.find(n=>n.id===page)?.label}</div>
+          <div style={{flex:1}}/>
+          <div style={{display:"flex",alignItems:"center",gap:8}}>
+            <div style={{width:30,height:30,borderRadius:"50%",background:`linear-gradient(135deg,${C.accent},${C.accent2})`,display:"flex",alignItems:"center",justifyContent:"center",fontFamily:"Syne",fontWeight:800,fontSize:12,color:"#000"}}>{data.profile.name?data.profile.name[0]:"M"}</div>
+            <div style={{fontFamily:"Syne",fontSize:12,fontWeight:700,color:C.text}}>{data.profile.name}</div>
+          </div>
+        </header>
+        <main className="page-pad" style={{flex:1,overflowY:"auto",padding:"22px",maxHeight:"calc(100vh - 56px)"}}>
+          {page==="home"&&<DHome data={data}/>}
+          {page==="profile"&&<DProfile data={data} onSave={onUpdate}/>}
+          {page==="projects"&&<DProjects data={data} onSave={onUpdate}/>}
+          {page==="skills"&&<DSkills data={data} onSave={onUpdate}/>}
+          {page==="services"&&<DServices data={data} onSave={onUpdate}/>}
+          {page==="messages"&&<DMessages data={data} onSave={onUpdate}/>}
+          {page==="security"&&<DSecurity/>}
+        </main>
+      </div>
+    </div>
+  );
+}
+
+/* ── Login ── */
+function Login({onLogin}){
+  const[p,setP]=useState("");const[err,setErr]=useState(false);const[loading,setLoading]=useState(false);
+  const go=()=>{setLoading(true);setTimeout(()=>{if(p===getPass()){onLogin();}else{setErr(true);setLoading(false);}},700);};
+  return(
+    <div style={{minHeight:"100vh",background:C.bg,display:"flex",alignItems:"center",justifyContent:"center",position:"relative",overflow:"hidden",padding:"16px"}}>
+      <div style={{position:"absolute",inset:0,backgroundImage:"linear-gradient(rgba(0,212,255,0.025) 1px,transparent 1px),linear-gradient(90deg,rgba(0,212,255,0.025) 1px,transparent 1px)",backgroundSize:"50px 50px",pointerEvents:"none"}}/>
+      <div style={{position:"absolute",top:"20%",left:"5%",width:300,height:300,background:"radial-gradient(circle,rgba(0,212,255,0.06),transparent 70%)",borderRadius:"50%",pointerEvents:"none"}}/>
+      <div style={{position:"absolute",bottom:"10%",right:"5%",width:260,height:260,background:"radial-gradient(circle,rgba(123,97,255,0.06),transparent 70%)",borderRadius:"50%",pointerEvents:"none"}}/>
+      <div style={{background:"rgba(10,15,30,0.96)",border:`1px solid ${C.border}`,borderRadius:20,padding:"36px 32px",width:"100%",maxWidth:380,backdropFilter:"blur(20px)",position:"relative",zIndex:1}}>
+        <div style={{textAlign:"center",marginBottom:26}}>
+          <div style={{width:62,height:62,borderRadius:"50%",background:`linear-gradient(135deg,${C.accent}22,${C.accent2}22)`,border:`2px solid ${C.accent}44`,display:"flex",alignItems:"center",justifyContent:"center",fontSize:26,margin:"0 auto 14px"}}>🛡️</div>
+          <div style={{fontFamily:"Syne",fontSize:20,fontWeight:800,color:C.text,marginBottom:5}}>Admin Dashboard</div>
+          <div style={{fontFamily:"DM Sans",fontSize:12,color:C.muted}}>Mohamed's Portfolio Control Panel</div>
+        </div>
+        <FI label="Password" value={p} onChange={v=>{setP(v);setErr(false);}} type="password" placeholder="Enter admin password..."/>
+        {err&&<div style={{fontFamily:"DM Sans",fontSize:12,color:C.red,marginTop:-8,marginBottom:12}}>❌ Incorrect password. Please try again.</div>}
+        <button onClick={go} disabled={loading} onKeyDown={e=>e.key==="Enter"&&go()}
+          style={{width:"100%",background:loading?"rgba(0,212,255,0.3)":`linear-gradient(135deg,${C.accent},${C.accent2})`,border:"none",color:"#000",padding:"13px",borderRadius:11,fontFamily:"Syne",fontWeight:800,fontSize:14,cursor:"pointer",boxShadow:"0 0 24px rgba(0,212,255,0.25)",transition:"all .3s"}}>
+          {loading?"Verifying...":"🚀 Enter Dashboard"}
+        </button>
+        <div style={{textAlign:"center",marginTop:16}}>
+          <a href="index.html" style={{fontFamily:"DM Sans",fontSize:12,color:C.muted,textDecoration:"none"}}>← Back to Portfolio</a>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ── Root ── */
+function App(){
+  const[loggedIn,setLoggedIn]=useState(false);
+  const[data,setData]=useState(loadAll);
+  useEffect(()=>{saveAll(data);},[data]);
+  if(!loggedIn)return <Login onLogin={()=>setLoggedIn(true)}/>;
+  return <Admin data={data} onUpdate={setData} onLogout={()=>setLoggedIn(false)}/>;
+}
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+</body>
+</html>
